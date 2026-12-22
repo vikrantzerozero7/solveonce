@@ -23,6 +23,7 @@
 | Presentation (PDF) | `docs/SolveOnce_Presentation.pdf` (upload the file) |
 | Architecture doc | `docs/ARCHITECTURE.md` |
 | Benchmark report | `docs/METRICS.md` + `results/eval_report.md` |
+| Live Meko Cloud verification | `docs/MEKO_LIVE_VERIFICATION.md` |
 | Screenshots | `docs/screenshots/` |
 
 ## 3. Problem statement
@@ -52,14 +53,16 @@ Every ticket produces an inspectable trace: agent, tool, retrieved sources, toke
 | MCP `memory_add` | Called by the curator agent only after human approval. Stores structured `[SOLUTION][family:<key>]` learnings with metadata (family, ticket, markers, approver). |
 | MCP `conversation_create` + `conversation_add_message` | One Meko conversation per ticket. Stores customer input, reply, reasoning, plan and approval metadata. |
 | MCP `track_token_usage` | Records token totals against the conversation trace. |
-| MCP `memory_get_all` | Memory & Learnings page. |
+| MCP `memory_get_all` | Conversation-scoped memory lookup; the Memory & Learnings page lists memories via REST `/memories` + `/promoted-memories` (MCP `memory_get_all` requires a conversation id). |
 | REST `POST /datapacks`, `GET /datapacks` | Creates/reuses the `SolveOnce` datapack. |
 | REST knowledge base upload flow | Seeds the 7 NimbusDesk knowledge documents (upload URL → S3 multipart → status polling). |
 | REST `GET …/documents` | Knowledge Base page shows indexed documents and chunks. |
-| REST `POST /promote-memories` | Promote a learning to collective memory from the Memory page. |
+| REST `POST /promote-memories` | Moves a memory to the shared Learnings KB; exposed on the local mirror, while Meko Cloud promotion is handled in the Meko portal. |
 | REST artifacts | Optional artifact storage; round-trip tested. |
 
 **Backend modes:** with `MEKO_API_KEY` set, the app uses Meko Cloud (MCP Streamable HTTP + Datapack REST). Without a key it runs a clearly labelled **local Meko-compatible mirror** (SQLite) that implements the same operations so tests, benchmark and offline demos are reproducible without spending quota. The sidebar always shows which mode is active.
+
+**Live Meko Cloud verification (22 Dec 2026):** 7 docs / 30 chunks indexed, `TCK-1001` stopped at the approval gate (8 steps, 2,186 tokens), approved → `memory_add` saved `[SOLUTION][family:sso_login_loop]` (`0b480d4e…`), then repeat `TCK-1013` reused it across agents and skipped diagnostics (6 steps, 1,745 tokens). Details and screenshots: `docs/MEKO_LIVE_VERIFICATION.md`.
 
 ## 6. Results (reproducible: `python scripts/run_eval.py`)
 
@@ -83,7 +86,7 @@ Dataset: 32 synthetic tickets (12 first occurrences + 20 paraphrased repeats fro
 - **HTTP:** `requests`
 - **Data:** synthetic JSON + Markdown dataset generator (`scripts/generate_dataset.py`)
 - **Optional:** any OpenAI-compatible LLM for reply polish (Groq / OpenRouter / Ollama / Gemini-compatible)
-- **Tests:** `unittest` (9 tests: agents, approval gate, memory reuse, backend normalisation, artifacts, benchmark invariants) + headless Streamlit `AppTest` UI smoke (`scripts/smoke_ui.py`)
+- **Tests:** `unittest` (11 tests: agents, approval gate, memory reuse, backend normalisation incl. live Meko Cloud shapes/errors, artifacts, benchmark invariants) + headless Streamlit `AppTest` UI smoke (`scripts/smoke_ui.py`)
 - **Media:** ReportLab + headless Chrome CDP + ffmpeg + edge-tts + PyMuPDF for deck and demo video
 
 ## 8. Judging criteria mapping
@@ -92,7 +95,7 @@ Dataset: 32 synthetic tickets (12 first occurrences + 20 paraphrased repeats fro
 |---|---|---|
 | Use of Meko | 30% | Meko is used on every ticket lifecycle step: search → approve → memory write → conversation trace → token usage → knowledge ingestion; MCP + REST clients; mode shown in UI. |
 | Impact | 25% | 20/20 repeat reuse across customers, -80% tokens / -14% steps on repeats, -44% tokens / -45% steps repeat-vs-first, 32/32 resolved. |
-| Technical execution | 20% | Three-agent pipeline, HITL approval, MCP session handling + response normalisation + retries, REST KB ingest, offline mirror, 9 passing tests, reproducible benchmark, deep-linkable UI. |
+| Technical execution | 20% | Three-agent pipeline, HITL approval, MCP session handling + response normalisation + retries, REST KB ingest, offline mirror, 11 passing tests, reproducible benchmark, deep-linkable UI. |
 | Innovation | 15% | “Separate solving from learning”: curator agent, structured tagged learnings, human-verified memory writes, cross-agent/cross-customer reuse, trace explorer. |
 | Presentation | 10% | Polished live app, 10-slide PDF deck, 3.7-minute narrated 1080p demo video, trace explorer, clear README. |
 
@@ -106,7 +109,7 @@ Dataset: 32 synthetic tickets (12 first occurrences + 20 paraphrased repeats fro
 ## 10. Submission checklist
 
 - [ ] Public GitHub repo with `README.md` setup instructions, `.env.example`, `LICENSE`, tests, results, docs (no `.env` / no secrets).
-- [ ] `MEKO_API_KEY` tested against Meko Cloud at least once; `python scripts/seed.py` seeds knowledge; sidebar shows “Meko Cloud”.
+- [x] `MEKO_API_KEY` tested against Meko Cloud at least once; `python scripts/seed.py` seeds knowledge; sidebar shows “Meko Cloud”. (Live run recorded in `docs/MEKO_LIVE_VERIFICATION.md`.)
 - [ ] Live demo URL (or local run instructions if hosting is unavailable).
 - [ ] Demo video < 5 min uploaded (unlisted YouTube/Drive) and link added.
 - [ ] Presentation PDF uploaded (`docs/SolveOnce_Presentation.pdf`).

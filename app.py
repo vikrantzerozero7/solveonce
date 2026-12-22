@@ -792,7 +792,17 @@ def page_queue() -> None:
 
 def page_memory() -> None:
     st.markdown("## 🧠 Shared memory & learnings")
-    st.caption("What the agents have learned. Each entry is a verified fix written by the curator agent after human approval — searchable by every future agent through Meko context_search.")
+    is_cloud = getattr(eng.backend, "mode", "local") == "meko"
+    caption = (
+        "What the agents have learned. Verified fixes are written by the curator agent after human approval — "
+        "searchable by every future agent through Meko context_search."
+    )
+    if is_cloud:
+        caption += (
+            " Meko also auto-extracts ambient memories from saved conversations; SolveOnce only reuses "
+            "human-approved [SOLUTION][family:...] learnings."
+        )
+    st.caption(caption)
 
     did = eng.datapack_id
     memories, err = safe_call(eng.backend.memory_list, did, 200)
@@ -800,15 +810,20 @@ def page_memory() -> None:
         st.error(f"Could not load memories: {err}")
         return
     memories = memories or []
+    curated = [m for m in memories if memory_family_tag(m["text"])]
+    ambient = [m for m in memories if not memory_family_tag(m["text"])]
 
     c1, c2, c3 = st.columns([1.4, 1, 1])
     search = c1.text_input("Search learnings", placeholder="e.g. webhook, VAT, timezone…")
-    family_filter = c2.selectbox("Family", ["All families"] + sorted({(memory_family_tag(m["text"]) or "untagged") for m in memories}))
-    c3.metric("Learnings stored", len(memories))
+    family_filter = c2.selectbox("Family", ["All families"] + sorted({(memory_family_tag(m["text"]) or "ambient") for m in memories}))
+    c3.metric("Verified learnings", len(curated))
+    if ambient:
+        noun = "memory" if len(ambient) == 1 else "memories"
+        st.caption(f"{len(ambient)} ambient Meko {noun} (auto-extracted from conversations) shown below — only verified learnings are reused as fixes.")
 
     filtered = []
     for m in memories:
-        fam = memory_family_tag(m["text"]) or "untagged"
+        fam = memory_family_tag(m["text"]) or "ambient"
         if search and search.lower() not in m["text"].lower() and search.lower() not in fam.lower():
             continue
         if family_filter != "All families" and fam != family_filter:
@@ -820,24 +835,34 @@ def page_memory() -> None:
         return
 
     for m in filtered:
-        fam = memory_family_tag(m["text"]) or "untagged"
-        agent = m.get("agent_id") or "curator-agent"
+        fam_tag = memory_family_tag(m["text"])
+        is_learning = bool(fam_tag)
+        fam = fam_tag or "ambient"
+        agent = m.get("agent_id") or ("curator-agent" if is_learning else "meko")
         promoted = bool(m.get("promoted"))
         when = (m.get("created_at") or "")[:19].replace("T", " ")
-        head = f"{pill(fam, 'lime')} {pill(agent, 'purple')} {pill('promoted', 'cyan') if promoted else pill('learning', 'muted')} · {esc(when)}"
+        if is_learning:
+            head = f"{pill(fam, 'lime')} {pill(agent, 'purple')} {pill('promoted', 'cyan') if promoted else pill('human-approved learning', 'muted')} · {esc(when)}"
+        else:
+            head = f"{pill(fam, 'muted')} {pill(agent, 'purple')} {pill('ambient memory', 'muted')} · {esc(when)}"
         with st.expander(f"{m['text'][:95]}…", expanded=False):
             st.markdown(head, unsafe_allow_html=True)
             st.markdown(f'<div class="panel mono" style="margin-top:10px">{multiline(m["text"])}</div>', unsafe_allow_html=True)
             meta = m.get("metadata") or {}
-            mc1, mc2 = st.columns([3, 1])
-            mc1.caption(f"id: {m.get('id', '')} · metadata: {json.dumps(meta, ensure_ascii=False)[:400]}")
-            if not promoted and mc2.button("Promote to collective memory", key=f"promote_{m.get('id')}", width="stretch"):
-                res, perr = safe_call(eng.backend.memory_promote, [m.get("id")], did)
-                if perr:
-                    st.error(perr)
-                else:
-                    st.success("Promoted via Meko promote-memories.")
-                    st.rerun()
+            if is_learning:
+                mc1, mc2 = st.columns([3, 1])
+                mc1.caption(f"id: {m.get('id', '')} · metadata: {json.dumps(meta, ensure_ascii=False)[:400]}")
+                if is_cloud:
+                    mc2.caption("Reused by every agent via Meko context_search. Collective KB promotion is managed in the Meko Cloud portal.")
+                elif not promoted and mc2.button("Promote to collective memory", key=f"promote_{m.get('id')}", width="stretch"):
+                    res, perr = safe_call(eng.backend.memory_promote, [m.get("id")], did)
+                    if perr:
+                        st.error(perr)
+                    else:
+                        st.success("Promoted via Meko promote-memories.")
+                        st.rerun()
+            else:
+                st.caption("Auto-extracted by Meko from a saved conversation. Not tagged as a verified fix, so SolveOnce does not reuse it as a resolution.")
 
 
 def page_knowledge() -> None:

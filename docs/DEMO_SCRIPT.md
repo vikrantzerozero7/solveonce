@@ -44,7 +44,7 @@ Total runtime: **223 s = 3 min 43 s**.
 
 ## Honesty notes (also stated on the slides)
 
-- The recorded run uses the bundled **local Meko-compatible mirror**, because no Meko Cloud API key is committed. The sidebar says so on screen, and the narration says so. With `MEKO_API_KEY` set, the same engine calls Meko Cloud over MCP + Datapack REST; the mode is always visible.
+- The recorded run uses the bundled **local Meko-compatible mirror**, because no Meko Cloud API key is committed. The sidebar says so on screen, and the narration says so. With `MEKO_API_KEY` set, the same engine calls Meko Cloud over MCP + Datapack REST; the mode is always visible. A separate live Meko Cloud verification (real MCP + REST calls: 7 docs, cold → approve → warm reuse) is recorded in `docs/MEKO_LIVE_VERIFICATION.md` with live screenshots.
 - Token counts in the benchmark and on screen come from a transparent estimator, `ceil(characters / 4)`, because the deterministic policy engine runs without an external LLM. If an OpenAI-compatible LLM is configured, real provider usage is recorded instead. `docs/METRICS.md` states the methodology.
 - Latency on the local mirror measures orchestration overhead only (tens of milliseconds), not network, human review or LLM time. The benchmark therefore compares **tokens, steps and resolution quality**, not wall-clock resolution time.
 - NimbusDesk, its tickets, customers and diagnostics are synthetic. Diagnostics are simulated deterministic tools, isolated so real admin/ticketing APIs can replace them.

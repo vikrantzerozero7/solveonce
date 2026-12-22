@@ -111,10 +111,10 @@ SolveOnce uses Meko as its **only** memory/context layer.
 |---|---|
 | `context_search` | Every ticket, before solving — searches shared memory, knowledge base and past conversations together. |
 | `memory_add` | After human approval — stores the verified learning as `[SOLUTION][family:<key>] …` with metadata. |
-| `memory_get_all` | Memory & Learnings page. |
+| `memory_get_all` | Available for conversation-scoped lookups; the Memory & Learnings page lists the datapack's memories via REST `/memories` + `/promoted-memories` (MCP `memory_get_all` requires a conversation id). |
 | `conversation_create` + `conversation_add_message` | One conversation per ticket; the turn stores reply, reasoning and the agent's plan. |
 | `track_token_usage` | Records per-ticket token usage against the conversation trace. |
-| `memory_delete_all` / `memory_promote` (REST) | Utility methods in the client; promotion is exposed in the UI. |
+| `memory_delete_all` / `memory_promote` (REST) | Utility methods in the client. Promotion is exposed on the local mirror; on Meko Cloud, `promote-memories` moves a memory into the shared Learnings KB (removing it from private memory search), so collective promotion is handled in the Meko portal. |
 
 **Datapack REST API used** (`https://api.mekodata.ai/api/v1`)
 
@@ -176,6 +176,8 @@ python -m unittest discover -s tests -v
 | set | `1` | **Local mirror** | Offline dev/demo |
 
 The active mode is always visible in the sidebar; the UI never pretends the local mirror is Meko Cloud.
+
+> **Live Meko Cloud verification:** this integration was run end-to-end against Meko Cloud on 22 Dec 2026 — 7 documents / 30 chunks indexed, `TCK-1001` solved and approved (`memory_add` → `0b480d4e…`), then repeat `TCK-1013` reused that learning across agents with diagnostics skipped (6 steps, 1,745 tokens). Full details, API findings and screenshots are in [`docs/MEKO_LIVE_VERIFICATION.md`](docs/MEKO_LIVE_VERIFICATION.md). The reproducible offline benchmark numbers in this README come from the deterministic local mirror.
 
 ### Optional LLM polish
 
@@ -262,7 +264,7 @@ solveonce/
 python -m unittest discover -s tests -v
 ```
 
-Covers: dataset size and repeat density, 32/32 triage accuracy, local mirror seeding, human-in-the-loop approval → `memory_add` → conversation trace → token usage, repeat reuse across customers with fewer steps/tokens, rejection not saving memory, baseline isolation, artifact round-trip, Meko search-response normalisation, and benchmark invariants (20/20 reused, 12 learnings saved, 32/32 resolved).
+Covers: dataset size and repeat density, 32/32 triage accuracy, local mirror seeding, human-in-the-loop approval → `memory_add` → conversation trace → token usage, repeat reuse across customers with fewer steps/tokens, rejection not saving memory, baseline isolation, artifact round-trip, Meko search-response normalisation (including live Cloud bucket shapes, mojibake repair and MCP error payloads), and benchmark invariants (20/20 reused, 12 learnings saved, 32/32 resolved).
 
 A headless UI smoke test (Streamlit `AppTest`, throw-away state directory, local mirror) exercises every page plus the cold → approval → warm reuse → baseline → reject → custom ticket flow:
 
@@ -288,7 +290,8 @@ The video uses the real app screenshots in `docs/screenshots/` and the deck slid
 
 - **Diagnostics are simulated** deterministic tools designed around the synthetic NimbusDesk product. The resolver's tool loop is isolated so real ticketing/admin APIs can replace them.
 - **Triage is a deterministic keyword-weight classifier** on the synthetic families; for open-ended real tickets you would combine it with the optional LLM or an embedding classifier. It is intentionally transparent and testable.
-- **Token numbers in the offline benchmark are estimates** (`ceil(chars/4)`); the LLM mode records real provider usage. Latency measured on the local mirror reflects orchestration overhead, not network or human latency, so the benchmark focuses on tokens, steps and resolution quality.
+- **Token numbers in the offline benchmark are estimates** (`ceil(chars/4)`); the LLM mode records real provider usage. Latency measured on the local mirror reflects orchestration overhead, not network or human latency, so the benchmark focuses on tokens, steps and resolution quality. Live Meko Cloud turns are network-bound (about 7-10 s per ticket in the verification run); see [`docs/MEKO_LIVE_VERIFICATION.md`](docs/MEKO_LIVE_VERIFICATION.md).
+- **Meko auto-extracts ambient memories** from saved conversations. SolveOnce only reuses human-approved `[SOLUTION][family:<key>]` learnings, and the Memory page shows the two kinds separately.
 - **Cold tickets cost more steps than baseline** (11 vs 7) because SolveOnce writes the approved learning, conversation trace and token usage to Meko. The payoff is on repeat tickets and in organizational memory.
 - **Meko free tier limits**: the demo uses one datapack, 7 small documents and one memory per issue family. Check Meko's docs for current quotas.
 - **No real customer data**: product, tickets, customers and emails are synthetic.

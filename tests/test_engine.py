@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 import sys
 import tempfile
 import unittest
@@ -18,7 +19,7 @@ from solveonce.engine import SupportEngine
 from solveonce.evaluation import run_benchmark
 from solveonce.llm import LLMClient
 from solveonce.local_mirror import LocalMirrorBackend
-from solveonce.meko_client import _normalize_hits
+from solveonce.meko_client import McpHttpClient, MekoCloudBackend, MekoError, _normalize_hits
 from solveonce.store import AppStore
 
 
@@ -166,6 +167,68 @@ class SolveOnceTests(unittest.TestCase):
         flat_hits = _normalize_hits(flat)
         self.assertEqual(len(flat_hits), 1)
         self.assertEqual(flat_hits[0].source, "memory")
+
+    def test_normalises_live_meko_cloud_buckets(self) -> None:
+        raw = {
+            "match_quality": "mid",
+            "results": {
+                "knowledge_base": [
+                    {
+                        "id": "k1",
+                        "chunk_text": "Admin \u00e2\u2020\u2019 Security",
+                        "rank": 0.015,
+                        "rerank_score": 0.98,
+                    }
+                ],
+                "memory": [
+                    {
+                        "id": "m1",
+                        "memory": "[SOLUTION][family:sso_login_loop] fix",
+                        "score": 0.69,
+                        "metadata": {"family": "sso_login_loop"},
+                    }
+                ],
+                "conversation": {"hits": [], "thread": []},
+            },
+        }
+        hits = _normalize_hits(raw)
+        self.assertEqual(len(hits), 2)
+        self.assertEqual([h.source for h in hits], ["knowledge_base", "memory"])
+        self.assertIn("Admin \u2192 Security", hits[0].text)
+        self.assertAlmostEqual(hits[0].score, 0.98)
+        self.assertEqual(hits[1].metadata.get("family"), "sso_login_loop")
+
+        # The memory bucket can arrive double-encoded as Latin-1 control bytes.
+        uniform = _normalize_hits(
+            {"results": {"memory": [{"id": "m3", "memory": "Admin \u00e2\u0086\u0092 Security \u00e2\u0086\u0092 SSO", "score": 0.7}]}}
+        )
+        self.assertEqual(uniform[0].text, "Admin \u2192 Security \u2192 SSO")
+
+    def test_mcp_error_payload_is_raised_and_memory_id_parsed(self) -> None:
+        client = McpHttpClient("https://example.invalid/mcp", "mko_tkn_test")
+        client._initialized = True
+
+        def fake_post(payload: dict, expect_response: bool = True) -> dict:
+            name = payload["params"]["name"]
+            if name == "memory_add":
+                body = {"results": [{"id": "mem-123", "event": "ADD"}]}
+            else:
+                body = {"error": "agent_id_mismatch", "detail": "conversation belongs to another agent"}
+            return {
+                "jsonrpc": "2.0",
+                "id": payload["id"],
+                "result": {"content": [{"type": "text", "text": json.dumps(body)}]},
+            }
+
+        client._post = fake_post  # type: ignore[method-assign]
+        with self.assertRaises(MekoError) as ctx:
+            client.call_tool("conversation_add_message", {})
+        self.assertIn("agent_id_mismatch", str(ctx.exception))
+        backend = MekoCloudBackend(Settings(force_local=False, meko_api_key="mko_tkn_test", meko_datapack_name="SolveOnce"))
+        backend.mcp._initialized = True
+        backend.mcp._post = fake_post  # type: ignore[method-assign]
+        saved_id = backend.memory_add("text", "datapack", conversation_id="conv-1")
+        self.assertEqual(saved_id, "mem-123")
 
 
 if __name__ == "__main__":

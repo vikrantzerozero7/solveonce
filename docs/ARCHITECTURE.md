@@ -127,9 +127,9 @@ The memory is reused **only** when the tag family matches the classified family,
 | Method | MCP tool / REST | Notes |
 |---|---|---|
 | `search` | `context_search` | args: `query`, `datapack_id`, `agent_id`, `conversation_id`, `limit`; normalises memory / knowledge base / conversation buckets. |
-| `memory_add` | `memory_add` | args: `text`, `datapack_id`, `agent_id`, `conversation_id`, `metadata`. |
-| `memory_list` | `memory_get_all` (falls back to `GET /memories`) | supports `promoted`. |
-| `memory_promote` | `POST /promote-memories` | collective memory promotion. |
+| `memory_add` | `memory_add` | args: `text`, `datapack_id`, `agent_id`, `conversation_id`, JSON-string `metadata`; returns `results[0].id`. |
+| `memory_list` | `memory_get_all` when a `conversation_id` is given, else REST `GET /memories` + `GET /promoted-memories` | dedupes promoted rows, supports `promoted`. |
+| `memory_promote` | REST `POST /promote-memories` | moves a memory into the shared Learnings KB; exposed on the local mirror, managed in the Meko portal on Cloud. |
 | `conversation_create` | `conversation_create` | `datapack_id`, `agent_id`, `session_id`, `title`, `metadata`. |
 | `conversation_add_message` | `conversation_add_message` | input, output, reasoning, plan, metadata. |
 | `track_token_usage` | `track_token_usage` | conversation-scoped token totals. |

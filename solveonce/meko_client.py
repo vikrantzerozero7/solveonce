@@ -55,15 +55,44 @@ def _as_list(value: Any) -> list[Any]:
     return []
 
 
+def _json_opt(value: Any) -> str | None:
+    """Meko MCP expects metadata as a JSON string (not a dict)."""
+    if value is None:
+        return None
+    if isinstance(value, str):
+        return value
+    return json.dumps(value, ensure_ascii=False)
+
+
+def _fix_mojibake(text: str) -> str:
+    """Repair UTF-8 text that a remote pipeline decoded as Latin-1 or cp1252.
+
+    Meko's context_search returns some fields (KB chunks, memories) with the
+    UTF-8 bytes re-decoded as cp1252 or Latin-1, e.g. "\\u2192" becomes
+    "\\u00e2\\u2020\\u2019" or "\\u00e2\\u0086\\u0092". Only accept a round-trip
+    that decodes cleanly as UTF-8, so genuine non-ASCII text is left untouched.
+    """
+    if not any(ord(ch) > 127 for ch in text):
+        return text
+    for encoding in ("cp1252", "latin-1"):
+        try:
+            fixed = text.encode(encoding).decode("utf-8")
+        except (UnicodeEncodeError, UnicodeDecodeError):
+            continue
+        if fixed != text and fixed.strip():
+            return fixed
+    return text
+
+
 def _hit_text(item: Any) -> str:
     if isinstance(item, str):
-        return item
+        return _fix_mojibake(item.strip())
     if not isinstance(item, dict):
         return ""
-    for key in ("text", "content", "chunk", "chunk_text", "snippet", "memory_text", "memo", "memory", "message", "summary", "output", "input"):
+    for key in ("text", "content", "chunk", "chunk_text", "snippet", "memory_text", "memo", "memory", "message", "summary", "output", "input", "data"):
         val = item.get(key)
         if isinstance(val, str) and val.strip():
-            return val.strip()
+            return _fix_mojibake(val.strip())
         if isinstance(val, dict):
             nested = _hit_text(val)
             if nested:
@@ -74,7 +103,7 @@ def _hit_text(item: Any) -> str:
 def _hit_score(item: Any) -> float:
     if not isinstance(item, dict):
         return 0.0
-    for key in ("score", "relevance", "relevance_score", "similarity", "raw_similarity_score", "rank_score", "combined_score"):
+    for key in ("score", "relevance", "relevance_score", "similarity", "raw_similarity_score", "rank_score", "combined_score", "rerank_score", "hybrid_score", "rank"):
         val = item.get(key)
         if isinstance(val, (int, float)):
             return float(val)
@@ -329,14 +358,23 @@ class McpHttpClient:
             raise MekoError(f"Meko MCP tool {name} returned an error: {self._content_text(result)[:500]}")
         structured = result.get("structuredContent")
         if isinstance(structured, dict) and structured:
-            return structured
-        text = self._content_text(result)
-        if not text:
-            return {}
-        try:
-            return json.loads(text)
-        except json.JSONDecodeError:
-            return {"text": text}
+            parsed: Any = structured
+        else:
+            text = self._content_text(result)
+            if not text:
+                return {}
+            try:
+                parsed = json.loads(text)
+            except json.JSONDecodeError:
+                return {"text": text}
+        # Some Meko tools report validation/permission failures as a normal JSON
+        # payload like {"error": "agent_id_mismatch", "detail": "..."} instead of
+        # setting isError. Surface those as exceptions so callers never mistake
+        # them for success.
+        if isinstance(parsed, dict) and parsed.get("error"):
+            detail = parsed.get("detail") or parsed.get("message") or parsed
+            raise MekoError(f"Meko MCP tool {name} returned an error: {str(parsed.get('error'))}: {detail}")
+        return parsed
 
     @staticmethod
     def _content_text(result: dict[str, Any]) -> str:
@@ -553,7 +591,7 @@ class MekoCloudBackend:
         if isinstance(raw, dict):
             self.last_search_meta = {
                 k: raw.get(k)
-                for k in ("match_quality", "agent_hint", "query", "sources", "source_status")
+                for k in ("match_quality", "agent_hint", "query", "sources", "source_status", "token_savings")
                 if k in raw
             }
         return _normalize_hits(raw)
@@ -574,37 +612,68 @@ class MekoCloudBackend:
         }
         if conversation_id:
             args["conversation_id"] = conversation_id
-        if metadata:
-            args["metadata"] = metadata
+        meta = _json_opt(metadata)
+        if meta:
+            args["metadata"] = meta
         result = self.mcp.call_tool("memory_add", args)
-        memory_id = _dig(result, "memory_id", "id") if isinstance(result, dict) else None
-        return str(memory_id or result.get("text", "") if isinstance(result, dict) else result or "saved")
+        memory_id = None
+        if isinstance(result, dict):
+            memory_id = _dig(result, "memory_id", "id")
+            if not memory_id:
+                for row in result.get("results") or []:
+                    if isinstance(row, dict) and row.get("id"):
+                        memory_id = row["id"]
+                        break
+        return str(memory_id or (result.get("text", "") if isinstance(result, dict) else result) or "saved")
 
-    def memory_list(self, datapack_id: str, limit: int = 100, promoted: bool | None = None) -> list[dict[str, Any]]:
+    def memory_list(
+        self,
+        datapack_id: str,
+        limit: int = 100,
+        promoted: bool | None = None,
+        conversation_id: str | None = None,
+    ) -> list[dict[str, Any]]:
         results: list[dict[str, Any]] = []
         page_size = min(max(limit, 1), 100)
         targets = [promoted] if promoted is not None else [False, True]
         for target in targets:
-            args: dict[str, Any] = {"datapack_id": datapack_id, "page": 1, "page_size": page_size}
-            if target:
-                args["promoted"] = True
-            try:
-                raw = self.mcp.call_tool("memory_get_all", args)
-            except MekoError:
+            raw: Any
+            if conversation_id:
+                args: dict[str, Any] = {"datapack_id": datapack_id, "conversation_id": conversation_id, "page": 1, "page_size": page_size}
+                if target:
+                    args["promoted"] = True
+                try:
+                    raw = self.mcp.call_tool("memory_get_all", args)
+                except MekoError:
+                    raw = self._memory_list_rest(datapack_id, page_size, bool(target))
+            else:
                 raw = self._memory_list_rest(datapack_id, page_size, bool(target))
-            for item in _as_list(_dig(raw, "memories", "items", "results") if isinstance(raw, dict) else raw):
+            for item in _as_list(_dig(raw, "memories", "promoted_memories", "items", "results") if isinstance(raw, dict) else raw):
                 if not isinstance(item, dict):
                     continue
                 text = _hit_text(item)
                 if not text:
                     continue
+                meta = item.get("metadata")
+                if isinstance(meta, str):
+                    try:
+                        meta = json.loads(meta)
+                    except json.JSONDecodeError:
+                        meta = {}
+                mid = str(item.get("id") or item.get("memory_id") or "")
+                existing = next((r for r in results if mid and r["id"] == mid), None)
+                if existing is not None:
+                    # A memory reachable from both endpoints is a promoted one.
+                    if target or item.get("promoted"):
+                        existing["promoted"] = True
+                    continue
                 results.append(
                     {
-                        "id": str(item.get("id") or item.get("memory_id") or ""),
+                        "id": mid,
                         "text": text,
                         "agent_id": item.get("agent_id") or "",
                         "conversation_id": item.get("conversation_id") or "",
-                        "metadata": item.get("metadata") if isinstance(item.get("metadata"), dict) else {},
+                        "metadata": meta if isinstance(meta, dict) else {},
                         "promoted": bool(target or item.get("promoted")),
                         "created_at": item.get("created_at") or "",
                         "source": "memory",
@@ -614,10 +683,14 @@ class MekoCloudBackend:
 
     def _memory_list_rest(self, datapack_id: str, page_size: int, promoted: bool) -> dict[str, Any]:
         params: dict[str, Any] = {"datapack_id": datapack_id, "page": 1, "page_size": min(page_size, 100)}
-        if not promoted:
-            params["scope"] = "learnings"
-        data = self.rest.data("GET", "/memories", params=params)
-        return data if isinstance(data, dict) else {"memories": data}
+        path = "/promoted-memories" if promoted else "/memories"
+        data = self.rest.data("GET", path, params=params)
+        if not isinstance(data, dict):
+            return {"memories": data}
+        rows = data.get("memories") if not promoted else data.get("promoted_memories")
+        if rows is None:
+            rows = data.get("memories") or data.get("items") or []
+        return {"memories": rows}
 
     def memory_promote(self, memory_ids: list[str], datapack_id: str) -> dict[str, Any]:
         data = self.rest.data(
@@ -627,9 +700,12 @@ class MekoCloudBackend:
         )
         return data if isinstance(data, dict) else {"inserted_ids": memory_ids}
 
-    def memory_delete_all(self, datapack_id: str, agent_id: str = "meko_agent") -> dict[str, Any]:
+    def memory_delete_all(self, datapack_id: str, agent_id: str = "meko_agent", conversation_id: str | None = None) -> dict[str, Any]:
+        args: dict[str, Any] = {"datapack_id": datapack_id, "agent_id": agent_id}
+        if conversation_id:
+            args["conversation_id"] = conversation_id
         try:
-            raw = self.mcp.call_tool("memory_delete_all", {"datapack_id": datapack_id, "agent_id": agent_id})
+            raw = self.mcp.call_tool("memory_delete_all", args)
             return raw if isinstance(raw, dict) else {"result": raw}
         except MekoError as exc:
             raise MekoError(f"memory_delete_all failed: {exc}") from exc
@@ -646,8 +722,9 @@ class MekoCloudBackend:
         args: dict[str, Any] = {"datapack_id": datapack_id, "agent_id": agent_id, "title": title}
         if session_id:
             args["session_id"] = session_id
-        if metadata:
-            args["metadata"] = metadata
+        meta = _json_opt(metadata)
+        if meta:
+            args["metadata"] = meta
         raw = self.mcp.call_tool("conversation_create", args)
         conv_id = _dig(raw, "conversation_id", "id") if isinstance(raw, dict) else None
         if not conv_id:
@@ -677,8 +754,9 @@ class MekoCloudBackend:
             args["reasoning"] = reasoning
         if plan:
             args["plan"] = plan
-        if metadata:
-            args["metadata"] = metadata
+        meta = _json_opt(metadata)
+        if meta:
+            args["metadata"] = meta
         raw = self.mcp.call_tool("conversation_add_message", args)
         msg_id = _dig(raw, "message_id", "id") if isinstance(raw, dict) else None
         return str(msg_id or "saved")
@@ -743,6 +821,11 @@ class MekoCloudBackend:
             data = self.rest.data("GET", f"/datapacks/{datapack_id}")
         except MekoError:
             data = {}
+        doc_count: int | None = None
+        try:
+            doc_count = len(self.list_documents(datapack_id))
+        except MekoError:
+            doc_count = None
         return {
             "mode": self.mode,
             "label": self.label,
@@ -751,7 +834,7 @@ class MekoCloudBackend:
             "memories": data.get("memory_count", 0),
             "learnings": data.get("learnings_count", 0),
             "knowledge_chunks": data.get("knowledge_count", 0),
-            "knowledge_documents": None,
+            "knowledge_documents": doc_count,
             "collective_memory_count": data.get("collective_memory_count", 0),
             "grant": data.get("grant", ""),
         }
