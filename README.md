@@ -7,6 +7,8 @@ SolveOnce is a multi-agent support desk that **remembers**. When a ticket is sol
 > **Headline result (32 synthetic tickets, reproducible locally):** 20 / 20 repeat tickets auto-resolved from Meko shared memory · **-80% tokens** and **-14% agent steps** on repeat tickets vs a no-memory baseline · **-44% tokens / -45% steps** on repeats vs SolveOnce's own first-time tickets · resolution quality unchanged at **32 / 32**.
 > Full breakdown: [`results/eval_report.md`](results/eval_report.md) · PDF deck: [`docs/SolveOnce_Presentation.pdf`](docs/SolveOnce_Presentation.pdf) · 3.7-min demo video: [`docs/SolveOnce_Demo.mp4`](docs/SolveOnce_Demo.mp4) ([script](docs/DEMO_SCRIPT.md))
 
+**Links:** [Live demo (Streamlit Community Cloud)](https://solveonce.streamlit.app/) · [GitHub repository](https://github.com/vikrantzerozero7/solveonce) · [Demo video](https://github.com/vikrantzerozero7/solveonce/blob/main/docs/SolveOnce_Demo.mp4) · [Meko Cloud live verification](docs/MEKO_LIVE_VERIFICATION.md)
+
 ![SolveOnce dashboard](docs/screenshots/dashboard.png)
 
 ---

@@ -4,7 +4,7 @@
 **Theme:** Theme 2 — “Never Solve It Twice” (Agentic Support)
 **Project:** SolveOnce — a multi-agent support desk that remembers, built on Meko.
 
-> Replace the bracketed links below once the public repo, live demo and video are published. Everything else is ready to copy-paste into the HackerEarth “Submit Now” form.
+> All links below are live. Everything else is ready to copy-paste into the HackerEarth “Submit Now” form (requirements: video < 5 min, deck PDF, source zip < 50 MB, demo link, repo URL).
 
 ---
 
@@ -17,9 +17,9 @@
 
 | Field | Value |
 |---|---|
-| GitHub repository (public) | https://github.com/vikrantzerozero7/solveonce — **[confirm after publish]** |
-| Live demo | [Streamlit Community Cloud URL — fill after deploy] |
-| Demo video (< 5 min) | [YouTube unlisted / Google Drive link for `docs/SolveOnce_Demo.mp4`] |
+| GitHub repository (public) | https://github.com/vikrantzerozero7/solveonce |
+| Live demo | https://solveonce.streamlit.app/ (Streamlit Community Cloud, local-mirror mode; set `MEKO_API_KEY` in app secrets to switch to Meko Cloud) |
+| Demo video (< 5 min) | https://github.com/vikrantzerozero7/solveonce/blob/main/docs/SolveOnce_Demo.mp4 (3:43, 1080p) |
 | Presentation (PDF) | `docs/SolveOnce_Presentation.pdf` (upload the file) |
 | Architecture doc | `docs/ARCHITECTURE.md` |
 | Benchmark report | `docs/METRICS.md` + `results/eval_report.md` |
@@ -108,10 +108,10 @@ Dataset: 32 synthetic tickets (12 first occurrences + 20 paraphrased repeats fro
 
 ## 10. Submission checklist
 
-- [ ] Public GitHub repo with `README.md` setup instructions, `.env.example`, `LICENSE`, tests, results, docs (no `.env` / no secrets).
+- [x] Public GitHub repo with `README.md` setup instructions, `.env.example`, `LICENSE`, tests, results, docs (no `.env` / no secrets): https://github.com/vikrantzerozero7/solveonce.
 - [x] `MEKO_API_KEY` tested against Meko Cloud at least once; `python scripts/seed.py` seeds knowledge; sidebar shows “Meko Cloud”. (Live run recorded in `docs/MEKO_LIVE_VERIFICATION.md`.)
-- [ ] Live demo URL (or local run instructions if hosting is unavailable).
-- [ ] Demo video < 5 min uploaded (unlisted YouTube/Drive) and link added.
+- [x] Live demo URL: https://solveonce.streamlit.app/ (Streamlit Community Cloud; local-mirror mode, labelled in the sidebar).
+- [x] Demo video < 5 min (3:43) published: https://github.com/vikrantzerozero7/solveonce/blob/main/docs/SolveOnce_Demo.mp4
 - [ ] Presentation PDF uploaded (`docs/SolveOnce_Presentation.pdf`).
-- [ ] HackerEarth team registered/logged in; all team members added; Theme 2 selected.
+- [x] HackerEarth team registered/logged in (team “Vikrant's Team 2”, registered 21 Dec 2026); Theme 2 selected in the submission form.
 - [ ] Submit on HackerEarth and confirm email/confirmation screen.
