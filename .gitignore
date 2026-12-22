@@ -1,0 +1,23 @@
+# secrets & local state
+.env
+.solveonce/
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+
+# streamlit / editors / os
+.streamlit/secrets.toml
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# media scratch (rendered demo video and slide frames are committed selectively)
+demo_build/

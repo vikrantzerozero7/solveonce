@@ -1,0 +1,372 @@
+{
+  "TCK-1001": {
+    "family": "sso_login_loop",
+    "title": "SSO / SAML login loop",
+    "markers": [
+      "clock skew",
+      "re-sync",
+      "ACS URL"
+    ],
+    "fix": "In Admin \u2192 Security \u2192 Single Sign-On, enable the 5-minute SSO clock skew tolerance and re-sync the IdP metadata from the identity provider. Confirm the ACS URL is https://app.nimbusdesk.example/sso/saml/acs and the Entity ID matches, save, then ask an affected user to retry in a private window.",
+    "first_occurrence": true
+  },
+  "TCK-1002": {
+    "family": "webhook_signature_401",
+    "title": "Webhook deliveries failing with 401",
+    "markers": [
+      "signing secret",
+      "raw request body",
+      "HMAC",
+      "replay"
+    ],
+    "fix": "Copy the current signing secret from Settings \u2192 Developer \u2192 Webhooks into the receiving service and verify the HMAC-SHA256 signature over the raw request body using the timestamp header. Redeploy the receiver, then replay the failed deliveries from the webhook delivery log.",
+    "first_occurrence": true
+  },
+  "TCK-1003": {
+    "family": "invoice_vat_address",
+    "title": "Invoice shows wrong billing address / VAT ID",
+    "markers": [
+      "Billing details",
+      "Reissue",
+      "credit note"
+    ],
+    "fix": "Update the legal name, billing address and VAT/tax ID under Organization \u2192 Billing \u2192 Billing details. Then open Billing \u2192 Invoices, choose the affected invoice and click Reissue invoice: NimbusDesk automatically creates a credit note for the old invoice and issues a corrected one with the new details.",
+    "first_occurrence": true
+  },
+  "TCK-1004": {
+    "family": "seat_count_sync",
+    "title": "Seat count out of sync after removing users",
+    "markers": [
+      "Members",
+      "Sync seat count",
+      "prorated"
+    ],
+    "fix": "Permanently delete the removed members under Settings \u2192 Members (deactivated members still hold a seat) and click Sync seat count in Settings \u2192 Billing \u2192 Subscriptions. If SCIM is connected, run a directory sync from Settings \u2192 Directory Sync first. Seat usage reconciles within 15 minutes and unused seat time is prorated on the next invoice.",
+    "first_occurrence": true
+  },
+  "TCK-1005": {
+    "family": "email_notifications_missing",
+    "title": "Notification emails not arriving",
+    "markers": [
+      "SPF",
+      "DKIM",
+      "Verify domain",
+      "Suppression list"
+    ],
+    "fix": "Add the DNS records for the sending domain under Settings \u2192 Email \u2192 Sending domain (SPF include spf.nimbusdesk.example, DKIM CNAME, DMARC), click Verify domain, then check Settings \u2192 Email \u2192 Suppression list for blocked recipients. Resend any missed notifications from the Email delivery log.",
+    "first_occurrence": true
+  },
+  "TCK-1006": {
+    "family": "csv_import_date_format",
+    "title": "CSV import fails on date format",
+    "markers": [
+      "date column",
+      "DD/MM/YYYY",
+      "UTF-8",
+      "Retry failed rows"
+    ],
+    "fix": "In the import wizard, map the date column explicitly and choose the custom format DD/MM/YYYY (or whichever format your file uses) instead of Auto-detect. Export the file as UTF-8 CSV, replace Excel serial dates with ISO 8601 (YYYY-MM-DD) if any remain, then upload and click Retry failed rows.",
+    "first_occurrence": true
+  },
+  "TCK-1007": {
+    "family": "api_rate_limit_429",
+    "title": "API rate limit 429 after plan upgrade",
+    "markers": [
+      "Retry-After",
+      "exponential backoff",
+      "/batch",
+      "API key"
+    ],
+    "fix": "Regenerate the workspace API key in Settings \u2192 API keys so the upgraded plan entitlements sync, then update your client to honor the Retry-After header with exponential backoff and use the /batch endpoints for bulk writes. Confirm the new per-minute limit on the response X-RateLimit-Limit header; the plan change can take up to 10 minutes to propagate.",
+    "first_occurrence": true
+  },
+  "TCK-1008": {
+    "family": "dashboard_timezone",
+    "title": "Dashboard timestamps in wrong timezone",
+    "markers": [
+      "Time zone",
+      "Profile \u2192 Preferences",
+      "workspace"
+    ],
+    "fix": "Set the workspace default under Settings \u2192 General \u2192 Time zone and any personal override under Profile \u2192 Preferences \u2192 Display time zone. Reports and exports use the workspace time zone, so choose the same zone there and reload the dashboard to clear the cached date bucket.",
+    "first_occurrence": true
+  },
+  "TCK-1009": {
+    "family": "two_factor_reset",
+    "title": "2FA reset / lost authenticator",
+    "markers": [
+      "Reset two-factor",
+      "workspace owner",
+      "re-enroll"
+    ],
+    "fix": "The workspace owner signs in and resets the member's 2FA from Settings \u2192 Members \u2192 select user \u2192 Security \u2192 Reset two-factor. The user then signs in with their password and re-enrolls TOTP by scanning the new QR code. Support cannot bypass 2FA without the workspace owner's written approval.",
+    "first_occurrence": true
+  },
+  "TCK-1010": {
+    "family": "password_reset_expired",
+    "title": "Password reset link expired or invalid",
+    "markers": [
+      "30 minutes",
+      "single-use",
+      "Forgot password",
+      "identity provider"
+    ],
+    "fix": "Password reset links are single-use and expire after 30 minutes. Ask the user to request a fresh link from the sign-in page using Forgot password and open it in the same browser within 30 minutes. If the workspace enforces SSO, they must reset through the identity provider instead; an admin can also resend a fresh reset email from Settings \u2192 Members \u2192 Send password reset.",
+    "first_occurrence": true
+  },
+  "TCK-1011": {
+    "family": "attachment_upload_limit",
+    "title": "Attachment upload fails over size limit",
+    "markers": [
+      "attachment limit",
+      "refresh",
+      "split",
+      "link"
+    ],
+    "fix": "Check the plan attachment limit (Starter 10 MB, Growth 25 MB, Business 100 MB, Enterprise 250 MB). Have an admin sign out and back in so the new limit applies after an upgrade, then retry the upload. For files above the limit, split the PDF or share a link via the attachment URL field instead.",
+    "first_occurrence": true
+  },
+  "TCK-1012": {
+    "family": "duplicate_charge_refund",
+    "title": "Duplicate charge / refund request",
+    "markers": [
+      "duplicate charge",
+      "refund",
+      "5\u201310 business days",
+      "void"
+    ],
+    "fix": "Check Billing \u2192 Payments for two settled charges in the same billing period. If one is a legitimate proration charge from added seats, explain it; otherwise confirm the duplicate charge, void the duplicate invoice, and issue a refund from Billing \u2192 Payments \u2192 Refund. Card refunds settle in 5\u201310 business days and a receipt is emailed automatically.",
+    "first_occurrence": true
+  },
+  "TCK-1013": {
+    "family": "sso_login_loop",
+    "title": "SSO / SAML login loop",
+    "markers": [
+      "clock skew",
+      "re-sync",
+      "ACS URL"
+    ],
+    "fix": "In Admin \u2192 Security \u2192 Single Sign-On, enable the 5-minute SSO clock skew tolerance and re-sync the IdP metadata from the identity provider. Confirm the ACS URL is https://app.nimbusdesk.example/sso/saml/acs and the Entity ID matches, save, then ask an affected user to retry in a private window.",
+    "first_occurrence": false
+  },
+  "TCK-1014": {
+    "family": "webhook_signature_401",
+    "title": "Webhook deliveries failing with 401",
+    "markers": [
+      "signing secret",
+      "raw request body",
+      "HMAC",
+      "replay"
+    ],
+    "fix": "Copy the current signing secret from Settings \u2192 Developer \u2192 Webhooks into the receiving service and verify the HMAC-SHA256 signature over the raw request body using the timestamp header. Redeploy the receiver, then replay the failed deliveries from the webhook delivery log.",
+    "first_occurrence": false
+  },
+  "TCK-1015": {
+    "family": "invoice_vat_address",
+    "title": "Invoice shows wrong billing address / VAT ID",
+    "markers": [
+      "Billing details",
+      "Reissue",
+      "credit note"
+    ],
+    "fix": "Update the legal name, billing address and VAT/tax ID under Organization \u2192 Billing \u2192 Billing details. Then open Billing \u2192 Invoices, choose the affected invoice and click Reissue invoice: NimbusDesk automatically creates a credit note for the old invoice and issues a corrected one with the new details.",
+    "first_occurrence": false
+  },
+  "TCK-1016": {
+    "family": "seat_count_sync",
+    "title": "Seat count out of sync after removing users",
+    "markers": [
+      "Members",
+      "Sync seat count",
+      "prorated"
+    ],
+    "fix": "Permanently delete the removed members under Settings \u2192 Members (deactivated members still hold a seat) and click Sync seat count in Settings \u2192 Billing \u2192 Subscriptions. If SCIM is connected, run a directory sync from Settings \u2192 Directory Sync first. Seat usage reconciles within 15 minutes and unused seat time is prorated on the next invoice.",
+    "first_occurrence": false
+  },
+  "TCK-1017": {
+    "family": "email_notifications_missing",
+    "title": "Notification emails not arriving",
+    "markers": [
+      "SPF",
+      "DKIM",
+      "Verify domain",
+      "Suppression list"
+    ],
+    "fix": "Add the DNS records for the sending domain under Settings \u2192 Email \u2192 Sending domain (SPF include spf.nimbusdesk.example, DKIM CNAME, DMARC), click Verify domain, then check Settings \u2192 Email \u2192 Suppression list for blocked recipients. Resend any missed notifications from the Email delivery log.",
+    "first_occurrence": false
+  },
+  "TCK-1018": {
+    "family": "csv_import_date_format",
+    "title": "CSV import fails on date format",
+    "markers": [
+      "date column",
+      "DD/MM/YYYY",
+      "UTF-8",
+      "Retry failed rows"
+    ],
+    "fix": "In the import wizard, map the date column explicitly and choose the custom format DD/MM/YYYY (or whichever format your file uses) instead of Auto-detect. Export the file as UTF-8 CSV, replace Excel serial dates with ISO 8601 (YYYY-MM-DD) if any remain, then upload and click Retry failed rows.",
+    "first_occurrence": false
+  },
+  "TCK-1019": {
+    "family": "api_rate_limit_429",
+    "title": "API rate limit 429 after plan upgrade",
+    "markers": [
+      "Retry-After",
+      "exponential backoff",
+      "/batch",
+      "API key"
+    ],
+    "fix": "Regenerate the workspace API key in Settings \u2192 API keys so the upgraded plan entitlements sync, then update your client to honor the Retry-After header with exponential backoff and use the /batch endpoints for bulk writes. Confirm the new per-minute limit on the response X-RateLimit-Limit header; the plan change can take up to 10 minutes to propagate.",
+    "first_occurrence": false
+  },
+  "TCK-1020": {
+    "family": "dashboard_timezone",
+    "title": "Dashboard timestamps in wrong timezone",
+    "markers": [
+      "Time zone",
+      "Profile \u2192 Preferences",
+      "workspace"
+    ],
+    "fix": "Set the workspace default under Settings \u2192 General \u2192 Time zone and any personal override under Profile \u2192 Preferences \u2192 Display time zone. Reports and exports use the workspace time zone, so choose the same zone there and reload the dashboard to clear the cached date bucket.",
+    "first_occurrence": false
+  },
+  "TCK-1021": {
+    "family": "two_factor_reset",
+    "title": "2FA reset / lost authenticator",
+    "markers": [
+      "Reset two-factor",
+      "workspace owner",
+      "re-enroll"
+    ],
+    "fix": "The workspace owner signs in and resets the member's 2FA from Settings \u2192 Members \u2192 select user \u2192 Security \u2192 Reset two-factor. The user then signs in with their password and re-enrolls TOTP by scanning the new QR code. Support cannot bypass 2FA without the workspace owner's written approval.",
+    "first_occurrence": false
+  },
+  "TCK-1022": {
+    "family": "password_reset_expired",
+    "title": "Password reset link expired or invalid",
+    "markers": [
+      "30 minutes",
+      "single-use",
+      "Forgot password",
+      "identity provider"
+    ],
+    "fix": "Password reset links are single-use and expire after 30 minutes. Ask the user to request a fresh link from the sign-in page using Forgot password and open it in the same browser within 30 minutes. If the workspace enforces SSO, they must reset through the identity provider instead; an admin can also resend a fresh reset email from Settings \u2192 Members \u2192 Send password reset.",
+    "first_occurrence": false
+  },
+  "TCK-1023": {
+    "family": "attachment_upload_limit",
+    "title": "Attachment upload fails over size limit",
+    "markers": [
+      "attachment limit",
+      "refresh",
+      "split",
+      "link"
+    ],
+    "fix": "Check the plan attachment limit (Starter 10 MB, Growth 25 MB, Business 100 MB, Enterprise 250 MB). Have an admin sign out and back in so the new limit applies after an upgrade, then retry the upload. For files above the limit, split the PDF or share a link via the attachment URL field instead.",
+    "first_occurrence": false
+  },
+  "TCK-1024": {
+    "family": "duplicate_charge_refund",
+    "title": "Duplicate charge / refund request",
+    "markers": [
+      "duplicate charge",
+      "refund",
+      "5\u201310 business days",
+      "void"
+    ],
+    "fix": "Check Billing \u2192 Payments for two settled charges in the same billing period. If one is a legitimate proration charge from added seats, explain it; otherwise confirm the duplicate charge, void the duplicate invoice, and issue a refund from Billing \u2192 Payments \u2192 Refund. Card refunds settle in 5\u201310 business days and a receipt is emailed automatically.",
+    "first_occurrence": false
+  },
+  "TCK-1025": {
+    "family": "sso_login_loop",
+    "title": "SSO / SAML login loop",
+    "markers": [
+      "clock skew",
+      "re-sync",
+      "ACS URL"
+    ],
+    "fix": "In Admin \u2192 Security \u2192 Single Sign-On, enable the 5-minute SSO clock skew tolerance and re-sync the IdP metadata from the identity provider. Confirm the ACS URL is https://app.nimbusdesk.example/sso/saml/acs and the Entity ID matches, save, then ask an affected user to retry in a private window.",
+    "first_occurrence": false
+  },
+  "TCK-1026": {
+    "family": "webhook_signature_401",
+    "title": "Webhook deliveries failing with 401",
+    "markers": [
+      "signing secret",
+      "raw request body",
+      "HMAC",
+      "replay"
+    ],
+    "fix": "Copy the current signing secret from Settings \u2192 Developer \u2192 Webhooks into the receiving service and verify the HMAC-SHA256 signature over the raw request body using the timestamp header. Redeploy the receiver, then replay the failed deliveries from the webhook delivery log.",
+    "first_occurrence": false
+  },
+  "TCK-1027": {
+    "family": "invoice_vat_address",
+    "title": "Invoice shows wrong billing address / VAT ID",
+    "markers": [
+      "Billing details",
+      "Reissue",
+      "credit note"
+    ],
+    "fix": "Update the legal name, billing address and VAT/tax ID under Organization \u2192 Billing \u2192 Billing details. Then open Billing \u2192 Invoices, choose the affected invoice and click Reissue invoice: NimbusDesk automatically creates a credit note for the old invoice and issues a corrected one with the new details.",
+    "first_occurrence": false
+  },
+  "TCK-1028": {
+    "family": "seat_count_sync",
+    "title": "Seat count out of sync after removing users",
+    "markers": [
+      "Members",
+      "Sync seat count",
+      "prorated"
+    ],
+    "fix": "Permanently delete the removed members under Settings \u2192 Members (deactivated members still hold a seat) and click Sync seat count in Settings \u2192 Billing \u2192 Subscriptions. If SCIM is connected, run a directory sync from Settings \u2192 Directory Sync first. Seat usage reconciles within 15 minutes and unused seat time is prorated on the next invoice.",
+    "first_occurrence": false
+  },
+  "TCK-1029": {
+    "family": "email_notifications_missing",
+    "title": "Notification emails not arriving",
+    "markers": [
+      "SPF",
+      "DKIM",
+      "Verify domain",
+      "Suppression list"
+    ],
+    "fix": "Add the DNS records for the sending domain under Settings \u2192 Email \u2192 Sending domain (SPF include spf.nimbusdesk.example, DKIM CNAME, DMARC), click Verify domain, then check Settings \u2192 Email \u2192 Suppression list for blocked recipients. Resend any missed notifications from the Email delivery log.",
+    "first_occurrence": false
+  },
+  "TCK-1030": {
+    "family": "csv_import_date_format",
+    "title": "CSV import fails on date format",
+    "markers": [
+      "date column",
+      "DD/MM/YYYY",
+      "UTF-8",
+      "Retry failed rows"
+    ],
+    "fix": "In the import wizard, map the date column explicitly and choose the custom format DD/MM/YYYY (or whichever format your file uses) instead of Auto-detect. Export the file as UTF-8 CSV, replace Excel serial dates with ISO 8601 (YYYY-MM-DD) if any remain, then upload and click Retry failed rows.",
+    "first_occurrence": false
+  },
+  "TCK-1031": {
+    "family": "api_rate_limit_429",
+    "title": "API rate limit 429 after plan upgrade",
+    "markers": [
+      "Retry-After",
+      "exponential backoff",
+      "/batch",
+      "API key"
+    ],
+    "fix": "Regenerate the workspace API key in Settings \u2192 API keys so the upgraded plan entitlements sync, then update your client to honor the Retry-After header with exponential backoff and use the /batch endpoints for bulk writes. Confirm the new per-minute limit on the response X-RateLimit-Limit header; the plan change can take up to 10 minutes to propagate.",
+    "first_occurrence": false
+  },
+  "TCK-1032": {
+    "family": "two_factor_reset",
+    "title": "2FA reset / lost authenticator",
+    "markers": [
+      "Reset two-factor",
+      "workspace owner",
+      "re-enroll"
+    ],
+    "fix": "The workspace owner signs in and resets the member's 2FA from Settings \u2192 Members \u2192 select user \u2192 Security \u2192 Reset two-factor. The user then signs in with their password and re-enrolls TOTP by scanning the new QR code. Support cannot bypass 2FA without the workspace owner's written approval.",
+    "first_occurrence": false
+  }
+}

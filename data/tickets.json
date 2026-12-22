@@ -1,0 +1,548 @@
+[
+  {
+    "ticket_id": "TCK-1001",
+    "family": "sso_login_loop",
+    "subject": "Users stuck in a login loop after SSO redirect",
+    "body": "Hi team, since this morning everyone at Northstar Freight who signs in through Okta gets bounced back to the NimbusDesk login page with 'SAML assertion expired'. Nothing changed on our side and our workspace owner can still use a backup password. Can you help us get SSO working again? We are on the Growth plan.",
+    "customer": "Northstar Freight",
+    "requester_name": "Chloe Martin",
+    "requester_email": "chloe@northstarf.example",
+    "plan": "Growth",
+    "channel": "email",
+    "priority": "high",
+    "first_occurrence": true,
+    "variant": 1,
+    "details": {
+      "idp": "Okta"
+    }
+  },
+  {
+    "ticket_id": "TCK-1002",
+    "family": "webhook_signature_401",
+    "subject": "All our webhook deliveries started returning 401",
+    "body": "Our ticketing sync at Driftline Logistics suddenly fails for every NimbusDesk webhook. The receiver logs show HTTP 401 and 'X-Nimbus-Signature mismatch'. We did not change the receiver code, but our security team did rotate a token in NimbusDesk a couple of days ago. Deliveries are piling up in the dashboard. How do we restore them without losing events? (Business plan)",
+    "customer": "Driftline Logistics",
+    "requester_name": "Omar Haddad",
+    "requester_email": "omar@driftlinel.example",
+    "plan": "Business",
+    "channel": "portal",
+    "priority": "high",
+    "first_occurrence": true,
+    "variant": 1,
+    "details": {
+      "domain": "acmerobotics"
+    }
+  },
+  {
+    "ticket_id": "TCK-1003",
+    "family": "invoice_vat_address",
+    "subject": "Invoice INV-2026-0841 has our old address and no VAT ID",
+    "body": "Hi billing, we moved offices last month and our paid invoice INV-2026-0841 still shows the old Hamburg address. It is also missing our VAT ID DEJuniper Travel so our finance team cannot reclaim the tax. What is the fastest way to get a corrected invoice without losing our payment record? We are on Enterprise.",
+    "customer": "Juniper Travel",
+    "requester_name": "Aisha Khan",
+    "requester_email": "aisha@junipertra.example",
+    "plan": "Enterprise",
+    "channel": "chat",
+    "priority": "medium",
+    "first_occurrence": true,
+    "variant": 1,
+    "details": {
+      "invoice": "INV-2026-0841"
+    }
+  },
+  {
+    "ticket_id": "TCK-1004",
+    "family": "seat_count_sync",
+    "subject": "Billed for 12 seats even though we removed people",
+    "body": "We removed 12 contractors from Acme Robotics last week, but Billing still shows the higher seat count and our latest invoice includes all of them. In the members list they appear as deactivated rather than gone. Is there a way to force the seat count to sync before the next invoice runs? We are on Growth.",
+    "customer": "Acme Robotics",
+    "requester_name": "Tom Becker",
+    "requester_email": "tom@acmeroboti.example",
+    "plan": "Growth",
+    "channel": "email",
+    "priority": "medium",
+    "first_occurrence": true,
+    "variant": 1,
+    "details": {
+      "seats": "12"
+    }
+  },
+  {
+    "ticket_id": "TCK-1005",
+    "family": "email_notifications_missing",
+    "subject": "No one is receiving NimbusDesk notification emails",
+    "body": "In-app notifications work, but none of our agents at Pinecrest Schools get the email alerts since we added our own sending domain blueharborhealth.example. Our mail admin checked the DNS zone and could not find SPF or DKIM entries for NimbusDesk. Some addresses may also be blocked from an earlier bounce storm. How do we fix delivery and resend the missed emails? We are on Business.",
+    "customer": "Pinecrest Schools",
+    "requester_name": "Marcus Lee",
+    "requester_email": "marcus@pinecrests.example",
+    "plan": "Business",
+    "channel": "portal",
+    "priority": "high",
+    "first_occurrence": true,
+    "variant": 1,
+    "details": {
+      "domain": "blueharborhealth.example"
+    }
+  },
+  {
+    "ticket_id": "TCK-1006",
+    "family": "csv_import_date_format",
+    "subject": "CSV contact import rejects 620 rows as invalid date",
+    "body": "Trying to import 620 contacts into Opal Fashion. The wizard finishes mapping, then fails validation on most rows with 'invalid date'. Our spreadsheet shows dates like 05/03/2026 and 21/02/2026, which should be day/month/year. Can you tell us how to get the importer to accept these? We are on Enterprise.",
+    "customer": "Opal Fashion",
+    "requester_name": "Noah Williams",
+    "requester_email": "noah@opalfashio.example",
+    "plan": "Enterprise",
+    "channel": "chat",
+    "priority": "medium",
+    "first_occurrence": true,
+    "variant": 1,
+    "details": {
+      "rows": "620"
+    }
+  },
+  {
+    "ticket_id": "TCK-1007",
+    "family": "api_rate_limit_429",
+    "subject": "API still limited to 120 requests/minute after upgrade",
+    "body": "We upgraded Lumen Studios to Growth two days ago, but our integration still gets HTTP 429 rate_limit_exceeded and the response header says X-RateLimit-Limit: 120. Our sync also retries immediately when it sees a 429. Is there something we need to refresh on the API credentials, and what is the recommended retry approach?",
+    "customer": "Lumen Studios",
+    "requester_name": "Priya Raman",
+    "requester_email": "priya@lumenstudi.example",
+    "plan": "Growth",
+    "channel": "email",
+    "priority": "high",
+    "first_occurrence": true,
+    "variant": 1,
+    "details": {
+      "limit": "120"
+    }
+  },
+  {
+    "ticket_id": "TCK-1008",
+    "family": "dashboard_timezone",
+    "subject": "Dashboard times off by +5:30 hours",
+    "body": "Our team in Bengaluru at Maple Analytics sees dashboard timestamps and 'today' counts shifted by +5:30 hours compared with our local clock. Ticket detail pages show the right time for some people but not others. Scheduled exports also cut off at the wrong point in the day. Is this a workspace setting or a per-user preference? (Business plan)",
+    "customer": "Maple Analytics",
+    "requester_name": "Jonas Weber",
+    "requester_email": "jonas@mapleanaly.example",
+    "plan": "Business",
+    "channel": "portal",
+    "priority": "low",
+    "first_occurrence": true,
+    "variant": 1,
+    "details": {
+      "city": "Bengaluru",
+      "offset": "+5:30"
+    }
+  },
+  {
+    "ticket_id": "TCK-1009",
+    "family": "two_factor_reset",
+    "subject": "Locked out after losing my iPhone - need 2FA reset",
+    "body": "Hi, I replaced my iPhone and the NimbusDesk authenticator codes are gone. My recovery codes were in a drawer that got lost during an office move. I am a sales manager at Northstar Freight; our workspace owner is traveling today. What is the process to reset two-factor authentication so I can log in again? Plan: Enterprise.",
+    "customer": "Northstar Freight",
+    "requester_name": "Sofia Alvarez",
+    "requester_email": "sofia@northstarf.example",
+    "plan": "Enterprise",
+    "channel": "chat",
+    "priority": "high",
+    "first_occurrence": true,
+    "variant": 1,
+    "details": {
+      "device": "iPhone"
+    }
+  },
+  {
+    "ticket_id": "TCK-1010",
+    "family": "password_reset_expired",
+    "subject": "Password reset link expired before I could use it",
+    "body": "I requested a password reset for my Driftline Logistics NimbusDesk account 74 minutes ago because I was away from my desk. When I clicked the email link just now it said 'this reset link is invalid or has expired'. I tried clicking it twice in case it was a glitch. How do I get a working link? We are on Growth.",
+    "customer": "Driftline Logistics",
+    "requester_name": "Elena Petrova",
+    "requester_email": "elena@driftlinel.example",
+    "plan": "Growth",
+    "channel": "email",
+    "priority": "medium",
+    "first_occurrence": true,
+    "variant": 1,
+    "details": {
+      "minutes": "74"
+    }
+  },
+  {
+    "ticket_id": "TCK-1011",
+    "family": "attachment_upload_limit",
+    "subject": "Uploading a 42 MB PDF fails with 413 error",
+    "body": "We upgraded Juniper Travel to Business this morning so we could attach larger customer contracts, but uploading a 42 MB PDF to a ticket still fails with HTTP 413 'file exceeds attachment limit'. The plan comparison says our new tier should allow much larger files. Do I need to change a setting or wait for something to refresh? (Business)",
+    "customer": "Juniper Travel",
+    "requester_name": "Mei Chen",
+    "requester_email": "mei@junipertra.example",
+    "plan": "Business",
+    "channel": "portal",
+    "priority": "medium",
+    "first_occurrence": true,
+    "variant": 1,
+    "details": {
+      "size": "42 MB"
+    }
+  },
+  {
+    "ticket_id": "TCK-1012",
+    "family": "duplicate_charge_refund",
+    "subject": "Charged $2,388.00 twice this month",
+    "body": "Our card statement shows two settled charges of $2,388.00 from NimbusDesk on the same day for Acme Robotics. We only have one active subscription on the Enterprise plan and did not add seats. The Billing \u2192 Payments page lists both payments with different IDs. Please refund the duplicate as soon as possible; our finance close is on Friday.",
+    "customer": "Acme Robotics",
+    "requester_name": "Chloe Martin",
+    "requester_email": "chloe@acmeroboti.example",
+    "plan": "Enterprise",
+    "channel": "chat",
+    "priority": "high",
+    "first_occurrence": true,
+    "variant": 1,
+    "details": {
+      "amount": "$2,388.00"
+    }
+  },
+  {
+    "ticket_id": "TCK-1013",
+    "family": "sso_login_loop",
+    "subject": "SAML assertion expired when staff open NimbusDesk",
+    "body": "Our Helio Energy staff authenticate with Microsoft Entra ID. Starting yesterday, clicking the NimbusDesk tile in the app launcher redirects to the IdP and then straight back to the login page with an 'assertion expired or clock skew' message. It happens to everyone in the tenant, including on a brand new laptop. Our IdP admin says nothing changed. Can you advise? Account is on Business.",
+    "customer": "Helio Energy",
+    "requester_name": "Omar Haddad",
+    "requester_email": "omar@helioenerg.example",
+    "plan": "Business",
+    "channel": "portal",
+    "priority": "high",
+    "first_occurrence": false,
+    "variant": 2,
+    "details": {
+      "idp": "Microsoft Entra ID"
+    }
+  },
+  {
+    "ticket_id": "TCK-1014",
+    "family": "webhook_signature_401",
+    "subject": "Webhook signature verification failing after secret rotation",
+    "body": "Hi, we use NimbusDesk webhooks to create tickets in our own service. Since rotating the webhook secret in Settings, every callback returns 401 unauthorized. I copied the new secret into our .env and restarted, but the signature check still fails. Maybe we are hashing the wrong value? Could you confirm how the signature is computed and how to replay the missed events? Account: Kite Financial, Enterprise.",
+    "customer": "Kite Financial",
+    "requester_name": "Ravi Patel",
+    "requester_email": "ravi@kitefinanc.example",
+    "plan": "Enterprise",
+    "channel": "chat",
+    "priority": "high",
+    "first_occurrence": false,
+    "variant": 2,
+    "details": {
+      "domain": "blueharbor"
+    }
+  },
+  {
+    "ticket_id": "TCK-1015",
+    "family": "invoice_vat_address",
+    "subject": "Need VAT ID added to invoices for Granite Works",
+    "body": "Our accounts payable team rejected invoice INV-2026-0917 because the legal entity name is shortened and the VAT number field is blank. Can you update our billing profile and send a new PDF? If the old invoice needs to be cancelled first, please tell us the exact steps so our side can approve it. Plan: Growth.",
+    "customer": "Granite Works",
+    "requester_name": "Tom Becker",
+    "requester_email": "tom@granitewor.example",
+    "plan": "Growth",
+    "channel": "email",
+    "priority": "medium",
+    "first_occurrence": false,
+    "variant": 2,
+    "details": {
+      "invoice": "INV-2026-0917"
+    }
+  },
+  {
+    "ticket_id": "TCK-1016",
+    "family": "seat_count_sync",
+    "subject": "Seat usage not updating after offboarding",
+    "body": "Our Admin \u2192 Members page shows 8 fewer people after offboarding, yet the subscription page reports the old quantity. We use SCIM with Entra ID and users were disabled there too. How do we reconcile the seat usage and make sure next month's bill is right? (Ironwood Legal, Business)",
+    "customer": "Ironwood Legal",
+    "requester_name": "Ethan Brooks",
+    "requester_email": "ethan@ironwoodle.example",
+    "plan": "Business",
+    "channel": "portal",
+    "priority": "medium",
+    "first_occurrence": false,
+    "variant": 2,
+    "details": {
+      "seats": "8"
+    }
+  },
+  {
+    "ticket_id": "TCK-1017",
+    "family": "email_notifications_missing",
+    "subject": "Customer notification emails land in spam / missing",
+    "body": "Hello support, customer replies and ticket notifications from our Fable Retail workspace are not reaching users at driftline.example. The delivery log says dkim=none and spf=none for our custom sending domain. Could you tell us which DNS records to add and whether suppressed recipients need to be cleared manually? (Enterprise plan)",
+    "customer": "Fable Retail",
+    "requester_name": "Noah Williams",
+    "requester_email": "noah@fableretai.example",
+    "plan": "Enterprise",
+    "channel": "chat",
+    "priority": "high",
+    "first_occurrence": false,
+    "variant": 2,
+    "details": {
+      "domain": "driftline.example"
+    }
+  },
+  {
+    "ticket_id": "TCK-1018",
+    "family": "csv_import_date_format",
+    "subject": "Date format error during contact import from Excel",
+    "body": "Hi, we exported an Excel sheet to CSV and the NimbusDesk import says invalid date on 1,150 lines. Some date cells in the CSV look like 45998 instead of normal dates, probably Excel serial numbers. Also the names with accents show as garbled characters. What should we change in the wizard and the file? (Growth plan)",
+    "customer": "Cedar & Finch",
+    "requester_name": "Grace Kim",
+    "requester_email": "grace@cedarfinch.example",
+    "plan": "Growth",
+    "channel": "email",
+    "priority": "medium",
+    "first_occurrence": false,
+    "variant": 2,
+    "details": {
+      "rows": "1,150"
+    }
+  },
+  {
+    "ticket_id": "TCK-1019",
+    "family": "api_rate_limit_429",
+    "subject": "429 errors during bulk contact sync",
+    "body": "Hello, our nightly job for Blue Harbor Health started failing with 429 Too Many Requests after we moved to Business. The docs say the new plan should be much higher than 240 requests per minute. We reuse an old API token. How do we get the higher quota and what is the cleanest way to send thousands of updates without getting throttled?",
+    "customer": "Blue Harbor Health",
+    "requester_name": "Jonas Weber",
+    "requester_email": "jonas@blueharbor.example",
+    "plan": "Business",
+    "channel": "portal",
+    "priority": "high",
+    "first_occurrence": false,
+    "variant": 2,
+    "details": {
+      "limit": "240"
+    }
+  },
+  {
+    "ticket_id": "TCK-1020",
+    "family": "dashboard_timezone",
+    "subject": "Analytics charts showing UTC instead of local time",
+    "body": "Since we started using scheduled reports at Evergreen Labs, every chart buckets conversations by UTC instead of our Berlin time (+1). Some teammates already set a personal timezone but the dashboard still looks wrong, especially around midnight. How do we align workspace, users and reports to the same time zone? Plan: Enterprise.",
+    "customer": "Evergreen Labs",
+    "requester_name": "Liam O'Connor",
+    "requester_email": "liam@evergreenl.example",
+    "plan": "Enterprise",
+    "channel": "chat",
+    "priority": "low",
+    "first_occurrence": false,
+    "variant": 2,
+    "details": {
+      "city": "Berlin",
+      "offset": "+1"
+    }
+  },
+  {
+    "ticket_id": "TCK-1021",
+    "family": "two_factor_reset",
+    "subject": "Authenticator app wiped - cannot complete sign in",
+    "body": "One of our new hires at Helio Energy factory-reset their Android phone and lost the TOTP authenticator setup. NimbusDesk rejects every code and asks for a recovery code we do not have. We have workspace owner access on our side. Can you tell us how the owner resets 2FA for this member, and what the user must do afterwards? Account plan: Growth.",
+    "customer": "Helio Energy",
+    "requester_name": "Elena Petrova",
+    "requester_email": "elena@helioenerg.example",
+    "plan": "Growth",
+    "channel": "email",
+    "priority": "high",
+    "first_occurrence": false,
+    "variant": 2,
+    "details": {
+      "device": "Android phone"
+    }
+  },
+  {
+    "ticket_id": "TCK-1022",
+    "family": "password_reset_expired",
+    "subject": "Reset password email link says invalid",
+    "body": "Hello, our office manager at Kite Financial received a password reset email 45 minutes after requesting it and the link shows 'expired or already used'. We do have SSO configured but not enforced, and they normally use a NimbusDesk password. Can an admin send a new reset email, or how long are these links valid? (Business plan)",
+    "customer": "Kite Financial",
+    "requester_name": "Dana Whitfield",
+    "requester_email": "dana@kitefinanc.example",
+    "plan": "Business",
+    "channel": "portal",
+    "priority": "medium",
+    "first_occurrence": false,
+    "variant": 2,
+    "details": {
+      "minutes": "45"
+    }
+  },
+  {
+    "ticket_id": "TCK-1023",
+    "family": "attachment_upload_limit",
+    "subject": "File too large error on 30 MB attachment after upgrade",
+    "body": "Hi support, our team at Granite Works cannot upload 30 MB scan bundles to conversations. We were on a lower plan and just upgraded to Enterprise, yet the error still says the limit is 25 MB. I already tried from two browsers. Is there a way to apply the new attachment limit right away, or a workaround for today's deadline?",
+    "customer": "Granite Works",
+    "requester_name": "Chloe Martin",
+    "requester_email": "chloe@granitewor.example",
+    "plan": "Enterprise",
+    "channel": "chat",
+    "priority": "medium",
+    "first_occurrence": false,
+    "variant": 2,
+    "details": {
+      "size": "30 MB"
+    }
+  },
+  {
+    "ticket_id": "TCK-1024",
+    "family": "duplicate_charge_refund",
+    "subject": "Duplicate payment on invoice - refund needed",
+    "body": "Hello billing, invoice INV-2026-1022 for Ironwood Legal was paid twice by corporate card ($1,194.00 each). One was our scheduled payment and I think the other was a manual retry that also went through. Can you confirm it is a duplicate charge, cancel or void the extra invoice, and refund it to the same card? How long will the refund take? (Growth plan)",
+    "customer": "Ironwood Legal",
+    "requester_name": "Omar Haddad",
+    "requester_email": "omar@ironwoodle.example",
+    "plan": "Growth",
+    "channel": "email",
+    "priority": "high",
+    "first_occurrence": false,
+    "variant": 2,
+    "details": {
+      "amount": "$1,194.00"
+    }
+  },
+  {
+    "ticket_id": "TCK-1025",
+    "family": "sso_login_loop",
+    "subject": "SSO redirects back to sign-in page",
+    "body": "Hello support, users at Driftline Logistics cannot get into NimbusDesk via Google Workspace SSO today. They see the Google sign-in screen, get authenticated, and end up back on our login page with a SAML assertion expired error. Our IT lead checked the IdP certificate and it was renewed a few days ago. Is there a setting on the NimbusDesk side that needs updating? Plan: Enterprise.",
+    "customer": "Driftline Logistics",
+    "requester_name": "Ravi Patel",
+    "requester_email": "ravi@driftlinel.example",
+    "plan": "Enterprise",
+    "channel": "chat",
+    "priority": "high",
+    "first_occurrence": false,
+    "variant": 3,
+    "details": {
+      "idp": "Google Workspace"
+    }
+  },
+  {
+    "ticket_id": "TCK-1026",
+    "family": "webhook_signature_401",
+    "subject": "NimbusDesk webhooks return 401 to our endpoint",
+    "body": "All events from our Juniper Travel workspace are failing with 401 at our receiver. The raw delivery shows X-Nimbus-Signature 't=...,v1=...' but our HMAC check does not match. We rotated the signing secret 48 hours ago and suspect stale configuration. We are on Growth and need the failed deliveries replayed.",
+    "customer": "Juniper Travel",
+    "requester_name": "Aisha Khan",
+    "requester_email": "aisha@junipertra.example",
+    "plan": "Growth",
+    "channel": "email",
+    "priority": "high",
+    "first_occurrence": false,
+    "variant": 3,
+    "details": {
+      "domain": "cedarfinch"
+    }
+  },
+  {
+    "ticket_id": "TCK-1027",
+    "family": "invoice_vat_address",
+    "subject": "Wrong billing address on PDF invoice",
+    "body": "Hello, the invoice PDF we downloaded for Acme Robotics lists our previous registered office and an outdated tax number. I already tried editing it in the invoice view but there is no edit button. How do we correct our billing details and reissue the document for our auditor? (Business subscription)",
+    "customer": "Acme Robotics",
+    "requester_name": "Ethan Brooks",
+    "requester_email": "ethan@acmeroboti.example",
+    "plan": "Business",
+    "channel": "portal",
+    "priority": "medium",
+    "first_occurrence": false,
+    "variant": 3,
+    "details": {
+      "invoice": "INV-2026-0773"
+    }
+  },
+  {
+    "ticket_id": "TCK-1028",
+    "family": "seat_count_sync",
+    "subject": "Overcharged for seats after team restructure",
+    "body": "Hello, Pinecrest Schools reduced its team by 15 seats this month. I deactivated the accounts but the usage meter never moved. We need to release those 15 seats and get the unused portion prorated. Could you share the exact steps to sync seat count? Plan: Enterprise.",
+    "customer": "Pinecrest Schools",
+    "requester_name": "Marcus Lee",
+    "requester_email": "marcus@pinecrests.example",
+    "plan": "Enterprise",
+    "channel": "chat",
+    "priority": "medium",
+    "first_occurrence": false,
+    "variant": 3,
+    "details": {
+      "seats": "15"
+    }
+  },
+  {
+    "ticket_id": "TCK-1029",
+    "family": "email_notifications_missing",
+    "subject": "Email notifications stopped after adding custom sender domain",
+    "body": "We configured our own sender domain lumenstudios.example for Opal Fashion last week and since then notification emails are silent. The settings page shows 'pending verification'. Our IT team needs the exact SPF, DKIM and DMARC values to add, plus how to resend the backlog once verified. Plan: Growth.",
+    "customer": "Opal Fashion",
+    "requester_name": "Grace Kim",
+    "requester_email": "grace@opalfashio.example",
+    "plan": "Growth",
+    "channel": "email",
+    "priority": "high",
+    "first_occurrence": false,
+    "variant": 3,
+    "details": {
+      "domain": "lumenstudios.example"
+    }
+  },
+  {
+    "ticket_id": "TCK-1030",
+    "family": "csv_import_date_format",
+    "subject": "Imported CSV only partially succeeds - date column rejected",
+    "body": "Our lead list import for Lumen Studios accepted 80 rows and rejected 340 with invalid_date. The dates in the CSV are DD/MM/YYYY and some rows contain text accents. The wizard left the date column on automatic detection. Is there a manual format option or a template we should follow? Account: Business.",
+    "customer": "Lumen Studios",
+    "requester_name": "Priya Raman",
+    "requester_email": "priya@lumenstudi.example",
+    "plan": "Business",
+    "channel": "portal",
+    "priority": "medium",
+    "first_occurrence": false,
+    "variant": 3,
+    "details": {
+      "rows": "340"
+    }
+  },
+  {
+    "ticket_id": "TCK-1031",
+    "family": "api_rate_limit_429",
+    "subject": "rate_limit_exceeded on all endpoints since upgrade",
+    "body": "Support, we are on the Enterprise plan at Maple Analytics and still hitting a limit of 300 calls per minute with code rate_limit_exceeded. Nothing changed in the token since last quarter. Also, when a 429 happens our worker just loops and makes it worse. Please advise on refreshing the entitlement and batching requests. Plan: Enterprise.",
+    "customer": "Maple Analytics",
+    "requester_name": "Liam O'Connor",
+    "requester_email": "liam@mapleanaly.example",
+    "plan": "Enterprise",
+    "channel": "chat",
+    "priority": "high",
+    "first_occurrence": false,
+    "variant": 3,
+    "details": {
+      "limit": "300"
+    }
+  },
+  {
+    "ticket_id": "TCK-1032",
+    "family": "two_factor_reset",
+    "subject": "Need to reset two-factor for a team member",
+    "body": "A billing admin at Driftline Logistics saved their TOTP secret only on an old laptop that no longer boots. They are locked out of NimbusDesk and our support chat. We do not want to disable 2FA for the whole workspace. Is there a targeted reset an owner can do, and will the user need to re-enroll? (Business)",
+    "customer": "Driftline Logistics",
+    "requester_name": "Dana Whitfield",
+    "requester_email": "dana@driftlinel.example",
+    "plan": "Business",
+    "channel": "portal",
+    "priority": "high",
+    "first_occurrence": false,
+    "variant": 3,
+    "details": {
+      "device": "old laptop"
+    }
+  }
+]
