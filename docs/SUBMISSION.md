@@ -112,6 +112,7 @@ Dataset: 32 synthetic tickets (12 first occurrences + 20 paraphrased repeats fro
 - [x] `MEKO_API_KEY` tested against Meko Cloud at least once; `python scripts/seed.py` seeds knowledge; sidebar shows “Meko Cloud”. (Live run recorded in `docs/MEKO_LIVE_VERIFICATION.md`.)
 - [x] Live demo URL: https://solveonce.streamlit.app/ (Streamlit Community Cloud; local-mirror mode, labelled in the sidebar).
 - [x] Demo video < 5 min (3:43) published: https://github.com/vikrantzerozero7/solveonce/blob/main/docs/SolveOnce_Demo.mp4
-- [ ] Presentation PDF uploaded (`docs/SolveOnce_Presentation.pdf`).
+- [x] Presentation PDF uploaded (`docs/SolveOnce_Presentation.pdf`).
 - [x] HackerEarth team registered/logged in (team “Vikrant's Team 2”, registered 21 Dec 2026); Theme 2 selected in the submission form.
-- [ ] Submit on HackerEarth and confirm email/confirmation screen.
+- [x] Submitted on HackerEarth on 22 Dec 2026, 07:50 IST — status **Published**, Challenge 2: Never Solve It Twice (`docs/screenshots/hackerearth_submitted.png`).
+- [ ] Email/confirmation screen check (dashboard shows “Submission created successfully!”).
